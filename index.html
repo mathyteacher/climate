@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مؤقت ساعة الرمل 🌻</title>
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa+Ink:wght@400;700&family=Tajawal:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sky: #a8d8ea;
+    --sky-light: #d4eef7;
+    --grass: #6bbf4e;
+    --grass-dark: #4a9e36;
+    --earth: #c97d3a;
+    --earth-dark: #8b5e2a;
+    --sun: #f9d94e;
+    --flower-pink: #e8789e;
+    --flower-yellow: #f9d94e;
+    --flower-purple: #b97fcb;
+    --flower-red: #e85555;
+    --wood: #b5774d;
+    --wood-dark: #8b5e35;
+    --sand-top: #f0e0a0;
+    --sand-bot: #e8c870;
+    --leaf: #5cbf3e;
+    --wheat: #d4b44a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: linear-gradient(180deg, #a8d8ea 0%, #c9e8f5 40%, #e8f5d0 60%, #6bbf4e 100%);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Tajawal', sans-serif;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Sky elements */
+  .sun {
+    position: absolute;
+    top: 20px;
+    left: 60px;
+    width: 70px;
+    height: 70px;
+    background: radial-gradient(circle, #ffe066 40%, #f9d94e 70%, transparent 100%);
+    border-radius: 50%;
+    box-shadow: 0 0 40px 15px rgba(249,217,78,0.4);
+    animation: sunPulse 4s ease-in-out infinite;
+  }
+  @keyframes sunPulse {
+    0%,100%{box-shadow:0 0 40px 15px rgba(249,217,78,0.4);}
+    50%{box-shadow:0 0 60px 25px rgba(249,217,78,0.6);}
+  }
+  .sun-ray {
+    position: absolute;
+    top: 50%; left: 50%;
+    width: 90px; height: 3px;
+    background: linear-gradient(to right, transparent, rgba(249,217,78,0.6), transparent);
+    transform-origin: 0 50%;
+    border-radius: 2px;
+    animation: rotateSun 8s linear infinite;
+  }
+  @keyframes rotateSun { from{transform:rotate(0deg) translateX(-50%);} to{transform:rotate(360deg) translateX(-50%);} }
+
+  .cloud {
+    position: absolute;
+    background: white;
+    border-radius: 50px;
+    opacity: 0.85;
+    animation: floatCloud linear infinite;
+  }
+  .cloud::before, .cloud::after {
+    content:''; position:absolute;
+    background: white; border-radius: 50%;
+  }
+  .cloud1 { width:100px;height:35px;top:40px;left:-120px; animation-duration:30s; animation-delay:-10s; }
+  .cloud1::before { width:55px;height:55px;top:-25px;left:15px; }
+  .cloud1::after { width:40px;height:40px;top:-18px;left:45px; }
+  .cloud2 { width:70px;height:25px;top:80px;left:-90px; animation-duration:38s; animation-delay:-20s; }
+  .cloud2::before { width:38px;height:38px;top:-18px;left:10px; }
+  .cloud2::after { width:30px;height:30px;top:-12px;left:32px; }
+  @keyframes floatCloud { from{left:-150px;} to{left:110%;} }
+
+  /* Ground */
+  .ground {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 130px;
+    background: linear-gradient(180deg, var(--grass) 0%, var(--grass-dark) 35%, var(--earth) 60%, var(--earth-dark) 100%);
+    border-radius: 60% 60% 0 0 / 20px 20px 0 0;
+  }
+
+  /* Fence */
+  .fence {
+    position: absolute;
+    bottom: 90px;
+    left: 0; right: 0;
+    display: flex;
+    justify-content: space-around;
+    padding: 0 20px;
+    pointer-events: none;
+  }
+  .fence-post {
+    width: 10px; height: 45px;
+    background: linear-gradient(to bottom, var(--wood), var(--wood-dark));
+    border-radius: 3px 3px 0 0;
+    position: relative;
+  }
+  .fence-post::before {
+    content:''; position:absolute;
+    top:-8px; left:-3px;
+    width:16px; height:10px;
+    background: var(--wood);
+    clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+  }
+  .fence-rail {
+    position: absolute;
+    bottom: 110px; left: 0; right: 0;
+    height: 7px;
+    background: linear-gradient(to bottom, #c8884e, var(--wood));
+    border-radius: 3px;
+  }
+  .fence-rail2 {
+    bottom: 125px;
+  }
+
+  /* Main container */
+  .container {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 130px;
+  }
+
+  .title {
+    font-family: 'Aref Ruqaa Ink', serif;
+    font-size: 2rem;
+    color: #4a2e0a;
+    text-shadow: 2px 2px 0 rgba(255,255,255,0.5), 0 4px 8px rgba(0,0,0,0.15);
+    letter-spacing: 2px;
+  }
+
+  /* Hourglass */
+  .hourglass-wrap {
+    position: relative;
+    width: 160px;
+    height: 280px;
+    cursor: pointer;
+    filter: drop-shadow(0 8px 20px rgba(0,0,0,0.25));
+  }
+
+  svg.hourglass-svg {
+    width: 100%; height: 100%;
+    overflow: visible;
+  }
+
+  /* Hourglass wood frame */
+  .hg-frame-top, .hg-frame-bot {
+    fill: url(#woodGrad);
+    stroke: var(--wood-dark);
+    stroke-width: 2;
+  }
+  .hg-pillar {
+    fill: url(#woodGrad);
+    stroke: var(--wood-dark);
+    stroke-width: 1.5;
+  }
+  .hg-glass-top, .hg-glass-bot {
+    fill: url(#glassGrad);
+    opacity: 0.85;
+  }
+
+  /* Sand particles */
+  .sand-stream {
+    transform-origin: top center;
+  }
+
+  .controls {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .input-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.7);
+    border: 2px solid var(--wood);
+    border-radius: 30px;
+    padding: 6px 14px;
+    backdrop-filter: blur(4px);
+  }
+  .input-group label {
+    font-size: 0.9rem;
+    color: #5a3010;
+    font-weight: 700;
+  }
+  .input-group input[type=number] {
+    width: 52px;
+    border: none;
+    background: transparent;
+    font-family: 'Aref Ruqaa Ink', serif;
+    font-size: 1.3rem;
+    color: #3a1a00;
+    text-align: center;
+    outline: none;
+  }
+  .input-group input[type=number]::-webkit-inner-spin-button,
+  .input-group input[type=number]::-webkit-outer-spin-button { opacity: 0.4; }
+
+  .btn {
+    padding: 10px 22px;
+    border: none;
+    border-radius: 30px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.22); }
+  .btn:active { transform: translateY(0); }
+  .btn-start { background: linear-gradient(135deg, #6bbf4e, #4a9e36); color: white; }
+  .btn-stop  { background: linear-gradient(135deg, #e85555, #c03030); color: white; }
+  .btn-reset { background: linear-gradient(135deg, var(--wheat), #b89030); color: #3a1a00; }
+
+  .time-display {
+    font-family: 'Aref Ruqaa Ink', serif;
+    font-size: 2.8rem;
+    color: #3a1a00;
+    text-shadow: 1px 1px 0 rgba(255,255,255,0.7);
+    letter-spacing: 3px;
+    min-width: 130px;
+    text-align: center;
+    background: rgba(255,255,255,0.5);
+    border-radius: 20px;
+    padding: 4px 18px;
+    border: 2px solid rgba(180,120,50,0.3);
+  }
+
+  /* Decorative flowers */
+  .flower {
+    position: absolute;
+    pointer-events: none;
+    animation: sway 3s ease-in-out infinite;
+    transform-origin: bottom center;
+  }
+  @keyframes sway {
+    0%,100%{transform:rotate(-5deg);}
+    50%{transform:rotate(5deg);}
+  }
+  .flower:nth-child(odd) { animation-direction: reverse; }
+
+  /* Birds */
+  .bird {
+    position: absolute;
+    top: 70px;
+    animation: flyBird 20s linear infinite;
+    font-size: 18px;
+    opacity: 0.85;
+  }
+  .bird1 { animation-duration: 22s; animation-delay: -5s; }
+  .bird2 { animation-duration: 28s; animation-delay: -15s; font-size: 14px; top: 90px; }
+  @keyframes flyBird {
+    from { left: -60px; transform: scaleX(1); }
+    to   { left: 110%;  transform: scaleX(1); }
+  }
+
+  /* Finish animation */
+  .confetti-overlay {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 100;
+    display: none;
+  }
+  .confetti-piece {
+    position: absolute;
+    font-size: 1.6rem;
+    animation: confettiFall 2.5s ease-in forwards;
+  }
+  @keyframes confettiFall {
+    0%   { transform: translateY(-50px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+
+  .status-msg {
+    font-family: 'Aref Ruqaa Ink', serif;
+    font-size: 1.2rem;
+    color: #4a2e0a;
+    min-height: 30px;
+    text-align: center;
+    text-shadow: 1px 1px 0 rgba(255,255,255,0.6);
+  }
+
+  /* Wheat stalks */
+  .wheat-stalk {
+    position: absolute;
+    bottom: 88px;
+    pointer-events: none;
+    animation: swayWheat 2.5s ease-in-out infinite;
+    transform-origin: bottom center;
+  }
+  @keyframes swayWheat {
+    0%,100%{transform:rotate(-4deg);} 50%{transform:rotate(4deg);}
+  }
+</style>
+</head>
+<body>
+
+<!-- Sky decoration -->
+<div class="sun">
+  <div class="sun-ray" style="transform:rotate(0deg) translateX(-50%)"></div>
+  <div class="sun-ray" style="transform:rotate(45deg) translateX(-50%)"></div>
+  <div class="sun-ray" style="transform:rotate(90deg) translateX(-50%)"></div>
+  <div class="sun-ray" style="transform:rotate(135deg) translateX(-50%)"></div>
+</div>
+<div class="cloud cloud1"></div>
+<div class="cloud cloud2"></div>
+<div class="bird bird1">🐦</div>
+<div class="bird bird2">🕊️</div>
+
+<!-- Ground -->
+<div class="ground"></div>
+<div class="fence-rail"></div>
+<div class="fence-rail fence-rail2"></div>
+<div class="fence">
+  <div class="fence-post"></div><div class="fence-post"></div><div class="fence-post"></div>
+  <div class="fence-post"></div><div class="fence-post"></div><div class="fence-post"></div>
+  <div class="fence-post"></div><div class="fence-post"></div><div class="fence-post"></div>
+  <div class="fence-post"></div><div class="fence-post"></div><div class="fence-post"></div>
+</div>
+
+<!-- Flowers on ground -->
+<div class="flower" style="bottom:100px;left:5%;font-size:32px;animation-delay:0s">🌻</div>
+<div class="flower" style="bottom:95px;left:10%;font-size:26px;animation-delay:0.5s">🌸</div>
+<div class="flower" style="bottom:100px;left:16%;font-size:22px;animation-delay:1s">🌼</div>
+<div class="flower" style="bottom:92px;right:5%;font-size:30px;animation-delay:0.3s">🌹</div>
+<div class="flower" style="bottom:98px;right:11%;font-size:24px;animation-delay:0.8s">🌷</div>
+<div class="flower" style="bottom:95px;right:18%;font-size:28px;animation-delay:1.3s">🌻</div>
+<div class="flower" style="bottom:88px;left:22%;font-size:20px;animation-delay:0.2s">🌺</div>
+<div class="flower" style="bottom:88px;right:24%;font-size:20px;animation-delay:1.6s">🌼</div>
+
+<!-- Wheat stalks -->
+<div class="wheat-stalk" style="left:40%">🌾</div>
+<div class="wheat-stalk" style="left:44%;animation-delay:0.4s">🌾</div>
+<div class="wheat-stalk" style="left:56%;animation-delay:0.8s">🌾</div>
+<div class="wheat-stalk" style="left:60%;animation-delay:0.2s">🌾</div>
+
+<!-- Confetti overlay -->
+<div class="confetti-overlay" id="confettiOverlay"></div>
+
+<!-- Main App -->
+<div class="container">
+  <div class="title">⏳ ساعة الرمل 🌻</div>
+
+  <div class="hourglass-wrap" id="hgWrap">
+    <svg class="hourglass-svg" viewBox="0 0 160 290" id="hgSvg">
+      <defs>
+        <linearGradient id="woodGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" style="stop-color:#c8884e"/>
+          <stop offset="40%" style="stop-color:#e8a870"/>
+          <stop offset="100%" style="stop-color:#9b6030"/>
+        </linearGradient>
+        <linearGradient id="glassGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" style="stop-color:#d4f0ff;stop-opacity:0.7"/>
+          <stop offset="100%" style="stop-color:#a0d8ef;stop-opacity:0.4"/>
+        </linearGradient>
+        <linearGradient id="sandTopGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" style="stop-color:#f5e090"/>
+          <stop offset="100%" style="stop-color:#e0c060"/>
+        </linearGradient>
+        <linearGradient id="sandBotGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" style="stop-color:#e8c870"/>
+          <stop offset="100%" style="stop-color:#d4a840"/>
+        </linearGradient>
+        <clipPath id="clipTop">
+          <polygon id="clipPolyTop" points="20,30 140,30 80,145"/>
+        </clipPath>
+        <clipPath id="clipBot">
+          <polygon id="clipPolyBot" points="20,260 140,260 80,145"/>
+        </clipPath>
+        <filter id="glow">
+          <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+          <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+
+      <!-- Top glass (triangle) -->
+      <polygon id="glassTop" points="22,32 138,32 82,143" class="hg-glass-top"/>
+      <!-- Bottom glass (triangle) -->
+      <polygon id="glassBot" points="22,258 138,258 82,147" class="hg-glass-bot"/>
+
+      <!-- Sand in top (decreasing) -->
+      <g clip-path="url(#clipTop)">
+        <polygon id="sandTop" points="22,32 138,32 82,143" fill="url(#sandTopGrad)"/>
+      </g>
+
+      <!-- Sand in bottom (increasing) -->
+      <g clip-path="url(#clipBot)">
+        <polygon id="sandBot" points="22,258 138,258 82,147" fill="url(#sandBotGrad)" transform="scale(1,0) translate(0,405)"/>
+      </g>
+
+      <!-- Sand stream (falling particles) -->
+      <g id="sandStream">
+        <circle cx="80" cy="148" r="2.5" fill="#e8c060" opacity="0.9"/>
+        <circle cx="80" cy="158" r="2" fill="#e8c060" opacity="0.7"/>
+        <circle cx="80.5" cy="166" r="1.5" fill="#e8c060" opacity="0.5"/>
+      </g>
+
+      <!-- Wood frames top and bottom -->
+      <rect x="10" y="15" width="140" height="18" rx="6" class="hg-frame-top"/>
+      <rect x="10" y="257" width="140" height="18" rx="6" class="hg-frame-bot"/>
+
+      <!-- Pillars -->
+      <rect x="12" y="33" width="12" height="224" rx="5" class="hg-pillar"/>
+      <rect x="136" y="33" width="12" height="224" rx="5" class="hg-pillar"/>
+
+      <!-- Glass outlines -->
+      <polygon points="22,32 138,32 82,143" fill="none" stroke="rgba(100,180,220,0.5)" stroke-width="1.5"/>
+      <polygon points="22,258 138,258 82,147" fill="none" stroke="rgba(100,180,220,0.5)" stroke-width="1.5"/>
+
+      <!-- Center neck -->
+      <ellipse cx="80" cy="145" rx="5" ry="3" fill="rgba(100,180,220,0.4)" stroke="rgba(80,150,200,0.4)" stroke-width="1"/>
+
+      <!-- Decorations on frame - small flowers -->
+      <text x="28" y="28" font-size="13" text-anchor="middle">🌸</text>
+      <text x="80" y="28" font-size="13" text-anchor="middle">🌻</text>
+      <text x="132" y="28" font-size="13" text-anchor="middle">🌹</text>
+      <text x="28" y="271" font-size="13" text-anchor="middle">🌼</text>
+      <text x="80" y="271" font-size="13" text-anchor="middle">🌷</text>
+      <text x="132" y="271" font-size="13" text-anchor="middle">🌺</text>
+
+      <!-- Small decorative dots on pillars -->
+      <circle cx="18" cy="80"  r="3" fill="#e8a870" opacity="0.7"/>
+      <circle cx="18" cy="145" r="3" fill="#e8a870" opacity="0.7"/>
+      <circle cx="18" cy="210" r="3" fill="#e8a870" opacity="0.7"/>
+      <circle cx="142" cy="80"  r="3" fill="#e8a870" opacity="0.7"/>
+      <circle cx="142" cy="145" r="3" fill="#e8a870" opacity="0.7"/>
+      <circle cx="142" cy="210" r="3" fill="#e8a870" opacity="0.7"/>
+    </svg>
+  </div>
+
+  <div class="time-display" id="timeDisplay">00:00</div>
+  <div class="status-msg" id="statusMsg">🌱 أدخل الوقت وابدأ!</div>
+
+  <div class="controls">
+    <div class="input-group">
+      <label>دقائق</label>
+      <input type="number" id="minInput" value="1" min="0" max="99"/>
+    </div>
+    <div class="input-group">
+      <label>ثواني</label>
+      <input type="number" id="secInput" value="30" min="0" max="59"/>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn btn-start" onclick="startTimer()">▶ ابدأ</button>
+    <button class="btn btn-stop"  onclick="pauseTimer()">⏸ إيقاف</button>
+    <button class="btn btn-reset" onclick="resetTimer()">↺ إعادة</button>
+  </div>
+</div>
+
+<script>
+  let totalSeconds = 0;
+  let remaining = 0;
+  let interval = null;
+  let running = false;
+
+  const sandTopEl = document.getElementById('sandTop');
+  const sandBotEl = document.getElementById('sandBot');
+  const sandStreamEl = document.getElementById('sandStream');
+  const timeDisplay = document.getElementById('timeDisplay');
+  const statusMsg = document.getElementById('statusMsg');
+  const confettiOverlay = document.getElementById('confettiOverlay');
+
+  const EMOJIS = ['🌻','🌸','🌼','🌹','🌷','🌺','🍀','🦋','🐝','🌾','🍓','🥕'];
+
+  function updateSand(fraction) {
+    // fraction = remaining/total (1 = full top, 0 = empty top)
+    const f = Math.max(0, Math.min(1, fraction));
+
+    // Top triangle: full points = "22,32 138,32 82,143"
+    // As sand flows, the base (top line) narrows toward center
+    const midX = 80;
+    const topY = 32;
+    const tipY = 143;
+    const fullHalfW = 58;
+
+    const halfW = fullHalfW * f;
+    const baseY = topY + (1-f) * (tipY - topY); // base moves down
+
+    if (f < 0.001) {
+      sandTopEl.setAttribute('points', `${midX},${tipY} ${midX},${tipY} ${midX},${tipY}`);
+    } else {
+      sandTopEl.setAttribute('points', `${midX - halfW},${baseY} ${midX + halfW},${baseY} ${midX},${tipY}`);
+    }
+
+    // Bottom triangle builds up: tip="82,147", base="22,258 138,258"
+    const botTipY = 147;
+    const botBaseY = 258;
+    const fBot = 1 - f;
+    const botHalfW = fullHalfW * fBot;
+    const botBaseActualY = botBaseY - (1 - fBot) * (botBaseY - botTipY);
+
+    if (fBot < 0.001) {
+      sandBotEl.setAttribute('points', `${midX},${botTipY} ${midX},${botTipY} ${midX},${botTipY}`);
+    } else {
+      sandBotEl.setAttribute('points', `${midX - botHalfW},${botBaseActualY} ${midX + botHalfW},${botBaseActualY} ${midX},${botTipY}`);
+      sandBotEl.removeAttribute('transform');
+    }
+
+    // Sand stream visibility
+    sandStreamEl.style.opacity = (f > 0.01 && running) ? '1' : '0';
+  }
+
+  function formatTime(s) {
+    const m = Math.floor(s / 60);
+    const sec = s % 60;
+    return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+  }
+
+  function startTimer() {
+    if (running) return;
+    if (remaining === 0) {
+      const m = parseInt(document.getElementById('minInput').value) || 0;
+      const s = parseInt(document.getElementById('secInput').value) || 0;
+      totalSeconds = m * 60 + s;
+      remaining = totalSeconds;
+      if (totalSeconds === 0) return;
+    }
+    running = true;
+    statusMsg.textContent = '🌻 العداد يعمل...';
+    interval = setInterval(tick, 1000);
+    updateSand(remaining / totalSeconds);
+  }
+
+  function tick() {
+    if (remaining <= 0) {
+      clearInterval(interval);
+      running = false;
+      remaining = 0;
+      updateSand(0);
+      timeDisplay.textContent = '00:00';
+      statusMsg.textContent = '🎉 انتهى الوقت!';
+      showConfetti();
+      return;
+    }
+    remaining--;
+    timeDisplay.textContent = formatTime(remaining);
+    updateSand(remaining / totalSeconds);
+    // Animate stream
+    animateStream();
+  }
+
+  function animateStream() {
+    const circles = sandStreamEl.querySelectorAll('circle');
+    circles.forEach((c, i) => {
+      const base = 148 + i * 9;
+      const offset = (Date.now() / 80 + i * 40) % 30;
+      c.setAttribute('cy', base + offset % 15);
+    });
+  }
+
+  function pauseTimer() {
+    if (!running) return;
+    clearInterval(interval);
+    running = false;
+    sandStreamEl.style.opacity = '0';
+    statusMsg.textContent = '⏸ متوقف مؤقتاً...';
+  }
+
+  function resetTimer() {
+    clearInterval(interval);
+    running = false;
+    remaining = 0;
+    totalSeconds = 0;
+    timeDisplay.textContent = '00:00';
+    statusMsg.textContent = '🌱 أدخل الوقت وابدأ!';
+    sandStreamEl.style.opacity = '0';
+    updateSand(1);
+    // reset to full top
+    sandTopEl.setAttribute('points', '22,32 138,32 82,143');
+    sandBotEl.setAttribute('points', '80,147 80,147 80,147');
+  }
+
+  function showConfetti() {
+    confettiOverlay.style.display = 'block';
+    confettiOverlay.innerHTML = '';
+    for (let i = 0; i < 30; i++) {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      el.textContent = EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
+      el.style.left = Math.random() * 100 + 'vw';
+      el.style.top = '-60px';
+      el.style.animationDelay = Math.random() * 1.5 + 's';
+      el.style.fontSize = (1.2 + Math.random() * 1.5) + 'rem';
+      confettiOverlay.appendChild(el);
+    }
+    setTimeout(() => { confettiOverlay.style.display = 'none'; }, 5000);
+  }
+
+  // Stream animation loop
+  setInterval(() => {
+    if (running) animateStream();
+  }, 80);
+
+  // Init sand
+  updateSand(1);
+  sandBotEl.setAttribute('points', '80,147 80,147 80,147');
+</script>
+</body>
+</html>
