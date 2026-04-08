@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>رحلة في الغلاف الجوي</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --deep: #0a0a2e;
+    --space: #1a1a6e;
+    --sky: #0288D1;
+    --light: #87CEEB;
+    --cloud: #ffffff;
+    --sun: #FFD600;
+    --green: #43e97b;
+    --purple: #764ba2;
+    --blue: #4facfe;
+    --pink: #f472b6;
+    --red: #f87171;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Tajawal', sans-serif;
+    background: linear-gradient(180deg, #0a0a2e 0%, #1a1a6e 25%, #0288D1 55%, #87CEEB 80%, #e0f7fa 100%);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ---- STARS ---- */
+  #starfield {
+    position: fixed; top:0; left:0; width:100%; height:40%; pointer-events:none; z-index:0;
+  }
+  .star {
+    position:absolute; border-radius:50%; background:white;
+    animation: twinkle var(--d, 2s) infinite alternate var(--delay, 0s);
+  }
+  @keyframes twinkle { 0%{opacity:.1} 100%{opacity:1} }
+
+  /* ---- SUN ---- */
+  #sun {
+    position:fixed; top:24px; left:48px; width:72px; height:72px;
+    background: radial-gradient(circle at 40% 40%, #fff9c4, #FFD600 50%, #FF8C00);
+    border-radius:50%;
+    box-shadow: 0 0 0 8px rgba(255,214,0,.18), 0 0 0 20px rgba(255,214,0,.08), 0 0 60px rgba(255,214,0,.45);
+    z-index:1;
+    animation: sunPulse 4s ease-in-out infinite;
+  }
+  @keyframes sunPulse { 0%,100%{box-shadow:0 0 0 8px rgba(255,214,0,.18),0 0 0 20px rgba(255,214,0,.08),0 0 60px rgba(255,214,0,.45)} 50%{box-shadow:0 0 0 14px rgba(255,214,0,.22),0 0 0 30px rgba(255,214,0,.1),0 0 90px rgba(255,214,0,.55)} }
+
+  /* ---- CLOUDS ---- */
+  .cloud-wrap { position:fixed; pointer-events:none; z-index:1; }
+  .cloud-shape {
+    position:relative; background:white; border-radius:50px; opacity:.88;
+    filter: drop-shadow(0 4px 14px rgba(135,190,255,.35));
+  }
+  .cloud-shape::before, .cloud-shape::after {
+    content:''; position:absolute; background:white; border-radius:50%;
+  }
+  @keyframes driftCloud { 0%{transform:translateX(105vw)} 100%{transform:translateX(-320px)} }
+
+  /* ---- CONTAINER ---- */
+  .wrap {
+    position:relative; z-index:10;
+    max-width:780px; margin:0 auto; padding:16px;
+    min-height:100vh;
+  }
+
+  /* ---- HEADER ---- */
+  .header {
+    background: rgba(255,255,255,.16);
+    backdrop-filter: blur(16px);
+    border-radius:28px;
+    border: 2px solid rgba(255,255,255,.45);
+    box-shadow: 0 8px 40px rgba(10,10,46,.25);
+    padding:22px 22px 16px;
+    margin-bottom:16px;
+    text-align:center;
+  }
+  .header-emoji { font-size:2.4em; }
+  .header h1 {
+    font-size:1.95em; font-weight:900; line-height:1.2;
+    background: linear-gradient(135deg,#ffffff,#b3e5fc,#ffffff);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    text-shadow:none;
+  }
+  .header .sub { font-size:.88em; color:#b3e5fc; font-weight:700; margin-top:2px; }
+  .header .author {
+    margin-top:8px; font-size:.82em; color:#e1f5fe;
+    background:rgba(255,255,255,.18); display:inline-block;
+    padding:4px 16px; border-radius:20px;
+  }
+
+  /* progress */
+  .prog-wrap {
+    margin-top:14px;
+    background:rgba(255,255,255,.15); border-radius:20px; height:13px; overflow:hidden;
+  }
+  .prog-fill {
+    height:100%; border-radius:20px;
+    background: linear-gradient(90deg,#43e97b,#38f9d7,#4facfe);
+    transition: width .6s cubic-bezier(.4,2,.6,1);
+    position:relative; overflow:hidden;
+  }
+  .prog-fill::after {
+    content:''; position:absolute; top:0; left:-50px; width:40px; height:100%;
+    background:rgba(255,255,255,.5); transform:skewX(-20deg);
+    animation: shine 1.6s infinite;
+  }
+  @keyframes shine { 0%{left:-50px} 100%{left:110%} }
+
+  .stats-row {
+    display:flex; gap:8px; justify-content:center; margin-top:10px; flex-wrap:wrap;
+  }
+  .pill {
+    display:flex; align-items:center; gap:5px;
+    background:rgba(255,255,255,.22);
+    border:1.5px solid rgba(255,255,255,.45);
+    border-radius:30px; padding:6px 14px;
+    font-weight:800; font-size:.95em; color:white;
+    transition:transform .2s;
+  }
+  .pill:hover { transform:scale(1.05); }
+
+  /* ---- STEP DOTS ---- */
+  .dots { display:flex; gap:8px; justify-content:center; margin-bottom:14px; }
+  .dot {
+    width:11px; height:11px; border-radius:50%;
+    background:rgba(255,255,255,.25);
+    border:2px solid rgba(255,255,255,.4);
+    transition:all .3s;
+  }
+  .dot.active { background:#667eea; border-color:#fff; transform:scale(1.35); }
+  .dot.done { background:#43e97b; border-color:#43e97b; }
+
+  /* ---- SCREENS ---- */
+  .screen { display:none; animation:fadeUp .4s ease; }
+  .screen.active { display:block; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+
+  /* ---- CARD ---- */
+  .card {
+    background:rgba(255,255,255,.18);
+    backdrop-filter:blur(14px);
+    border-radius:26px; padding:26px 22px;
+    border:2px solid rgba(255,255,255,.45);
+    box-shadow:0 8px 40px rgba(10,10,46,.2);
+    margin-bottom:16px;
+  }
+
+  .game-title {
+    font-size:1.45em; font-weight:900; color:white;
+    display:flex; align-items:center; gap:10px; margin-bottom:8px;
+  }
+  .game-desc { color:#e1f5fe; font-size:.95em; line-height:1.75; margin-bottom:18px; }
+
+  .info-box {
+    background:rgba(79,172,254,.18);
+    border-right:4px solid #4facfe;
+    border-radius:12px; padding:12px 16px;
+    font-size:.9em; color:#e1f5fe; line-height:1.75;
+    margin-bottom:16px;
+  }
+
+  /* ---- BUTTONS ---- */
+  .btn {
+    display:inline-block; padding:13px 34px;
+    background:linear-gradient(135deg,#667eea,#764ba2);
+    color:white; border:none; border-radius:30px;
+    font-family:'Tajawal',sans-serif; font-size:1em; font-weight:800;
+    cursor:pointer;
+    box-shadow:0 6px 22px rgba(102,126,234,.45);
+    transition:all .22s;
+  }
+  .btn:hover { transform:translateY(-3px) scale(1.04); box-shadow:0 10px 28px rgba(102,126,234,.55); }
+  .btn:disabled { opacity:.45; cursor:not-allowed; transform:none; }
+  .btn.teal {
+    background:linear-gradient(135deg,#4facfe,#00f2fe);
+    box-shadow:0 6px 22px rgba(79,172,254,.4);
+  }
+  .btn.green {
+    background:linear-gradient(135deg,#43e97b,#38f9d7);
+    color:#0d4a2e;
+    box-shadow:0 6px 22px rgba(67,233,123,.4);
+  }
+  .btn-row { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:14px; }
+
+  /* ---- FEEDBACK ---- */
+  .feedback {
+    border-radius:14px; padding:12px 18px;
+    font-weight:800; font-size:.97em;
+    margin-top:12px; text-align:center;
+    display:none;
+  }
+  .feedback.show { display:block; animation:popIn .3s; }
+  .feedback.ok { background:rgba(67,233,123,.2); color:#a7f3d0; border:2px solid rgba(67,233,123,.5); }
+  .feedback.bad { background:rgba(248,113,113,.18); color:#fca5a5; border:2px solid rgba(248,113,113,.4); }
+  @keyframes popIn { 0%{transform:scale(.75);opacity:0} 60%{transform:scale(1.06)} 100%{transform:scale(1);opacity:1} }
+
+  /* ===== GAME 1: DRAG & DROP ===== */
+  .word-bank {
+    display:flex; flex-wrap:wrap; gap:8px;
+    background:rgba(255,255,255,.12);
+    border-radius:16px; padding:14px;
+    min-height:54px;
+    border:2px dashed rgba(255,255,255,.3);
+    margin-bottom:14px;
+  }
+  .drag-word {
+    background:linear-gradient(135deg,#667eea,#764ba2);
+    color:white; padding:8px 18px; border-radius:30px;
+    cursor:grab; font-weight:700; font-size:.93em;
+    box-shadow:0 4px 12px rgba(102,126,234,.4);
+    transition:transform .18s, box-shadow .18s;
+    user-select:none; touch-action:none;
+  }
+  .drag-word:hover { transform:scale(1.08) translateY(-2px); box-shadow:0 8px 20px rgba(102,126,234,.55); }
+  .drag-word.dragging { opacity:.4; cursor:grabbing; }
+
+  .sentence-row {
+    display:flex; align-items:center; flex-wrap:wrap; gap:8px;
+    background:rgba(255,255,255,.14); border-radius:14px;
+    padding:12px 16px; font-size:1.02em; font-weight:700;
+    color:white; line-height:2; margin-bottom:10px;
+  }
+  .drop-zone {
+    display:inline-flex; align-items:center; justify-content:center;
+    min-width:110px; height:38px;
+    border:2.5px dashed rgba(79,172,254,.7);
+    border-radius:20px; background:rgba(79,172,254,.1);
+    padding:0 10px; font-size:.95em;
+    transition:all .2s;
+  }
+  .drop-zone.over { background:rgba(79,172,254,.25); border-color:#fff; transform:scale(1.04); }
+  .drop-zone.filled { background:rgba(67,233,123,.18); border-color:#43e97b; border-style:solid; }
+  .drop-zone .fw { color:#a7f3d0; font-weight:800; cursor:pointer; }
+  .drop-zone .fw:hover { text-decoration:underline dotted; }
+
+  /* ===== GAME 2: MATCH ===== */
+  .match-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
+  .match-col { display:flex; flex-direction:column; gap:10px; }
+  .match-item {
+    background:rgba(255,255,255,.2);
+    border-radius:14px; padding:12px 14px;
+    font-weight:700; font-size:.93em; color:white;
+    cursor:pointer; border:2.5px solid transparent;
+    transition:all .22s; text-align:center;
+    box-shadow:0 2px 8px rgba(0,0,0,.1);
+  }
+  .match-item:hover { border-color:#4facfe; transform:translateY(-2px); }
+  .match-item.sel { border-color:#a855f7; background:rgba(168,85,247,.25); }
+  .match-item.matched { border-color:#43e97b; background:rgba(67,233,123,.2); pointer-events:none; }
+  .match-item.wrong { border-color:#f87171; background:rgba(248,113,113,.18); animation:shake .4s; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+
+  /* ===== GAME 3: SORT LAYERS ===== */
+  .layers-list { display:flex; flex-direction:column; gap:10px; }
+  .atm-layer {
+    border-radius:16px; padding:14px 18px;
+    display:flex; align-items:center; gap:12px;
+    cursor:grab; font-weight:700; font-size:.97em; color:white;
+    border:2.5px solid rgba(255,255,255,.35);
+    box-shadow:0 4px 16px rgba(0,0,0,.12);
+    transition:transform .2s, box-shadow .2s;
+    user-select:none; touch-action:none;
+  }
+  .atm-layer:hover { transform:scale(1.02); box-shadow:0 8px 24px rgba(0,0,0,.18); }
+  .atm-layer.drag-over-l { border-color:#FFD600; transform:scale(1.03); }
+  .atm-layer.dragging-l { opacity:.4; }
+  .layer-num {
+    width:30px; height:30px;
+    background:rgba(255,255,255,.25); border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:1em; font-weight:900; flex-shrink:0;
+  }
+  .drag-hint { color:rgba(255,255,255,.45); font-size:1.2em; margin-right:auto; }
+
+  /* ===== GAME 4: TRUE/FALSE ===== */
+  .tf-card {
+    background:rgba(255,255,255,.14); border-radius:20px;
+    padding:20px; margin-bottom:12px;
+    border:2px solid rgba(255,255,255,.3); text-align:center;
+  }
+  .tf-q { font-size:1.05em; font-weight:800; color:white; line-height:1.65; margin-bottom:14px; }
+  .tf-row { display:flex; gap:10px; justify-content:center; }
+  .tf-btn {
+    padding:11px 28px; border-radius:30px; border:none;
+    cursor:pointer; font-family:'Tajawal',sans-serif;
+    font-size:1em; font-weight:800; transition:all .22s;
+    box-shadow:0 4px 14px rgba(0,0,0,.12);
+  }
+  .tf-btn:hover { transform:translateY(-3px) scale(1.05); }
+  .tf-btn.t-btn { background:linear-gradient(135deg,#43e97b,#38f9d7); color:#0d4a2e; }
+  .tf-btn.f-btn { background:linear-gradient(135deg,#f87171,#fb923c); color:#450a0a; }
+  .tf-btn:disabled { opacity:.5; cursor:not-allowed; transform:none; }
+  .tf-btn.correct { outline:3px solid #43e97b; }
+  .tf-btn.wrong-ans { outline:3px solid #f87171; }
+
+  /* ===== WELCOME ===== */
+  .welcome-icon { font-size:5em; text-align:center; animation:float 3s ease-in-out infinite; }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-14px)} }
+  .welcome-title { font-size:2em; font-weight:900; text-align:center; color:white; line-height:1.2; margin-bottom:6px; }
+  .welcome-desc { text-align:center; color:#b3e5fc; font-size:.97em; line-height:1.8; margin-bottom:18px; }
+  .games-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0; }
+  .gp {
+    background:rgba(255,255,255,.15); border-radius:18px;
+    padding:14px; text-align:center;
+    border:2px solid rgba(255,255,255,.35);
+    transition:transform .2s;
+  }
+  .gp:hover { transform:translateY(-3px); }
+  .gp .gi { font-size:2em; }
+  .gp .gt { font-weight:800; color:white; font-size:.88em; margin-top:4px; }
+
+  /* ===== RESULT ===== */
+  .result-icon { font-size:5em; text-align:center; animation:bounce .6s ease infinite alternate; }
+  @keyframes bounce { from{transform:translateY(0)} to{transform:translateY(-16px)} }
+  .result-score { font-size:3em; font-weight:900; text-align:center; color:white; }
+  .result-msg { text-align:center; font-size:1.05em; color:#b3e5fc; font-weight:700; margin:8px 0 16px; line-height:1.7; }
+  .stars-show { text-align:center; font-size:2.4em; letter-spacing:4px; }
+
+  /* ===== CONFETTI ===== */
+  .confp {
+    position:fixed; width:9px; height:9px; border-radius:2px;
+    z-index:9999; pointer-events:none;
+    animation:cfall linear forwards;
+  }
+  @keyframes cfall { 0%{transform:translateY(-10px) rotate(0deg);opacity:1} 100%{transform:translateY(110vh) rotate(720deg);opacity:0} }
+
+  @media(max-width:500px) {
+    .match-grid { grid-template-columns:1fr; }
+    .games-grid { grid-template-columns:1fr; }
+    .header h1 { font-size:1.5em; }
+    .tf-row { flex-direction:column; }
+  }
+</style>
+</head>
+<body>
+
+<div id="starfield"></div>
+<div id="sun"></div>
+<div id="cloudLayer"></div>
+
+<div class="wrap">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-emoji">🌤️ 🌍 🌤️</div>
+    <h1>رحلةٌ في سماء المعرفة</h1>
+    <div class="sub">الغِلافُ الجويّ · الصف الخامس الابتدائي</div>
+    <div class="author">✍️ من إعداد الطالبة: حفصة الرواحية</div>
+    <div style="margin-top:12px; display:flex; justify-content:space-between; font-size:.8em; font-weight:700; color:#b3e5fc; margin-bottom:4px">
+      <span>🎮 التقدم</span>
+      <span id="progLabel">0 / 4 ألعاب</span>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-fill" id="progFill" style="width:0%"></div>
+    </div>
+    <div class="stats-row">
+      <div class="pill">⭐ <span id="scoreDisp">0</span> نقطة</div>
+      <div class="pill">🎯 لعبة <span id="gameDisp">0</span>/4</div>
+      <div class="pill">🏆 <span id="levelDisp">مبتدئة</span></div>
+    </div>
+  </div>
+
+  <!-- DOTS -->
+  <div class="dots">
+    <div class="dot" id="d0"></div>
+    <div class="dot" id="d1"></div>
+    <div class="dot" id="d2"></div>
+    <div class="dot" id="d3"></div>
+    <div class="dot" id="d4"></div>
+  </div>
+
+  <!-- ============================
+       SCREEN 0 – WELCOME
+  ============================= -->
+  <div class="screen active" id="s0">
+    <div class="card">
+      <div class="welcome-icon">🌍</div>
+      <div class="welcome-title">أهلاً بكِ يا حفصة! 👋</div>
+      <div class="welcome-desc">
+        ستُبحرينَ في رحلةٍ ممتعة تتعلمينَ فيها عن<br>
+        <strong>الغِلافِ الجويّ</strong> الذي يُحيطُ بكوكبنا الجميل 🌏<br>
+        أجيبي وجمعي أكبر قدر من النقاط!
+      </div>
+      <div class="info-box">
+        📖 <strong>النصّ:</strong> الغِلافُ الجويُّ هو الطَّبقةُ الغازيةُ التي تُحيطُ بكوكبِ الأرض، ويتكوَّنُ من بخارِ الماءِ والنيتروجينِ والأكسجين، ويحتوي على حزامِ الأوزون الذي يحمي الأرضَ من الأشعةِ الضارة.
+      </div>
+      <div class="games-grid">
+        <div class="gp"><div class="gi">🧩</div><div class="gt">أكملي الجمل</div></div>
+        <div class="gp"><div class="gi">🔗</div><div class="gt">صِلي المتشابهات</div></div>
+        <div class="gp"><div class="gi">🌡️</div><div class="gt">رتِّبي الطبقات</div></div>
+        <div class="gp"><div class="gi">✅</div><div class="gt">صح أم خطأ</div></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn" onclick="goTo(1)">🚀 ابدئي الرحلة!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================
+       SCREEN 1 – DRAG & DROP
+  ============================= -->
+  <div class="screen" id="s1">
+    <div class="card">
+      <div class="game-title"><span>🧩</span> أكملي الجمل</div>
+      <div class="game-desc">اسحبي الكلمة الصحيحة وضعيها في المكان المناسب 👇</div>
+
+      <div id="wordBank" class="word-bank"></div>
+      <div id="sentences"></div>
+
+      <div class="feedback" id="fb1"></div>
+      <div class="btn-row">
+        <button class="btn teal" onclick="checkDrag()">✅ تحقّقي</button>
+        <button class="btn" id="next1" onclick="goTo(2)" disabled>التالي ←</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================
+       SCREEN 2 – MATCH
+  ============================= -->
+  <div class="screen" id="s2">
+    <div class="card">
+      <div class="game-title"><span>🔗</span> صِلي المتشابهات</div>
+      <div class="game-desc">اضغطي على كلمة من كل عمود لتصلي بينهما 👇</div>
+
+      <div class="match-grid">
+        <div class="match-col" id="mLeft"></div>
+        <div class="match-col" id="mRight"></div>
+      </div>
+
+      <div class="feedback" id="fb2"></div>
+      <div class="btn-row">
+        <button class="btn" id="next2" onclick="goTo(3)" disabled>التالي ←</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================
+       SCREEN 3 – SORT LAYERS
+  ============================= -->
+  <div class="screen" id="s3">
+    <div class="card">
+      <div class="game-title"><span>🌡️</span> رتِّبي طبقات الغلاف الجوي</div>
+      <div class="game-desc">رتِّبي الطبقات من الأقرب إلى سطح الأرض (أعلى القائمة) إلى الأبعد (أسفلها) 👇</div>
+      <div class="info-box">🔝 الأقرب لسطح الأرض في الأعلى &nbsp;|&nbsp; الأبعد في الأسفل 🔽</div>
+
+      <div id="layersList" class="layers-list"></div>
+
+      <div class="feedback" id="fb3"></div>
+      <div class="btn-row">
+        <button class="btn teal" onclick="checkLayers()">✅ تحقّقي</button>
+        <button class="btn" id="next3" onclick="goTo(4)" disabled>التالي ←</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================
+       SCREEN 4 – TRUE / FALSE
+  ============================= -->
+  <div class="screen" id="s4">
+    <div class="card">
+      <div class="game-title"><span>✅</span> صحّ أم خطأ؟</div>
+      <div class="game-desc">اضغطي على الإجابة الصحيحة لكل جملة 👇</div>
+
+      <div id="tfContainer"></div>
+
+      <div class="feedback" id="fb4"></div>
+      <div class="btn-row">
+        <button class="btn" id="next4" onclick="goTo(5)" disabled>النتيجة 🏆</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================
+       SCREEN 5 – RESULT
+  ============================= -->
+  <div class="screen" id="s5">
+    <div class="card">
+      <div id="resultIcon" class="result-icon">🏆</div>
+      <div id="resultScore" class="result-score"></div>
+      <div id="starsShow" class="stars-show"></div>
+      <div id="resultMsg" class="result-msg"></div>
+      <div class="btn-row">
+        <button class="btn teal" onclick="restart()">🔄 العب مرة أخرى</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /wrap -->
+
+<script>
+/* ============================================================
+   STATE
+============================================================ */
+let score = 0;
+let currentScreen = 0;
+const MAX_SCORE = 40;
+
+/* ============================================================
+   INIT VISUALS
+============================================================ */
+(function initBG() {
+  // stars
+  const sf = document.getElementById('starfield');
+  for (let i = 0; i < 90; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const sz = Math.random() * 2.5 + 1;
+    s.style.cssText = `
+      width:${sz}px; height:${sz}px;
+      top:${Math.random() * 100}%;
+      left:${Math.random() * 100}%;
+      --d:${(Math.random() * 3 + 1).toFixed(1)}s;
+      --delay:${(Math.random() * 3).toFixed(1)}s;
+    `;
+    sf.appendChild(s);
+  }
+
+  // clouds
+  const cl = document.getElementById('cloudLayer');
+  const configs = [
+    { top: 60, w: 110, h: 38, dur: 28 },
+    { top: 100, w: 160, h: 48, dur: 38 },
+    { top: 150, w: 90, h: 32, dur: 22 },
+    { top: 200, w: 140, h: 44, dur: 44 },
+  ];
+  configs.forEach((c, i) => {
+    const d = document.createElement('div');
+    d.className = 'cloud-wrap';
+    d.style.top = c.top + 'px';
+    const cloud = document.createElement('div');
+    cloud.className = 'cloud-shape';
+    cloud.style.cssText = `width:${c.w}px; height:${c.h}px;`;
+    cloud.style.animation = `driftCloud ${c.dur}s linear ${i * 7}s infinite`;
+    cloud.innerHTML = `
+      <div style="position:absolute;width:${c.w*.5}px;height:${c.h*1.5}px;background:white;border-radius:50%;top:-${c.h*.5}px;right:${c.w*.2}px"></div>
+      <div style="position:absolute;width:${c.w*.35}px;height:${c.h*1.3}px;background:white;border-radius:50%;top:-${c.h*.35}px;right:${c.w*.5}px"></div>
+    `;
+    d.appendChild(cloud);
+    cl.appendChild(d);
+  });
+})();
+
+/* ============================================================
+   NAV
+============================================================ */
+function goTo(n) {
+  document.getElementById('s' + currentScreen).classList.remove('active');
+  currentScreen = n;
+  document.getElementById('s' + n).classList.add('active');
+  updateDots();
+  updateStats();
+  if (n === 5) showResult();
+}
+
+function updateDots() {
+  for (let i = 0; i <= 4; i++) {
+    const d = document.getElementById('d' + i);
+    d.className = 'dot';
+    if (i < currentScreen) d.classList.add('done');
+    else if (i === currentScreen) d.classList.add('active');
+  }
+}
+
+function updateStats() {
+  const gamesCompleted = Math.max(0, currentScreen - 1);
+  document.getElementById('scoreDisp').textContent = score;
+  document.getElementById('gameDisp').textContent = gamesCompleted;
+  document.getElementById('progLabel').textContent = gamesCompleted + ' / 4 ألعاب';
+  document.getElementById('progFill').style.width = (gamesCompleted / 4 * 100) + '%';
+
+  let level = 'مبتدئة';
+  if (score >= 30) level = '🌟 خبيرة';
+  else if (score >= 20) level = '⭐ متقدمة';
+  else if (score >= 10) level = '✨ جيدة';
+  document.getElementById('levelDisp').textContent = level;
+}
+
+function showFeedback(id, ok, msg) {
+  const el = document.getElementById(id);
+  el.className = 'feedback show ' + (ok ? 'ok' : 'bad');
+  el.textContent = msg;
+}
+
+/* ============================================================
+   GAME 1 – DRAG & DROP
+============================================================ */
+const dragData = [
+  { sentence: ['الغلافُ الجويُّ هو الطبقةُ', null, 'التي تُحيط بكوكب الأرض'], answer: 'الغازية' },
+  { sentence: ['يحتوي الغلافُ الجوي على حزام', null, 'الذي يحمي الأرض'], answer: 'الأوزون' },
+  { sentence: ['يتكوَّن الغلافُ الجوي من النيتروجين و', null, 'وبخار الماء'], answer: 'الأكسجين' },
+  { sentence: ['يحمي الغلافُ الجوي الأرضَ من', null, 'الضارة'], answer: 'الأشعة' },
+];
+const allWords = ['الغازية', 'الأوزون', 'الأكسجين', 'الأشعة'];
+let dragState = {};
+let dragged = null;
+
+function initDrag() {
+  dragState = {};
+  const bank = document.getElementById('wordBank');
+  bank.innerHTML = '';
+  const sentC = document.getElementById('sentences');
+  sentC.innerHTML = '';
+
+  // shuffle words
+  const shuffled = [...allWords].sort(() => Math.random() - .5);
+  shuffled.forEach(w => {
+    const el = document.createElement('div');
+    el.className = 'drag-word';
+    el.textContent = w;
+    el.draggable = true;
+    el.dataset.word = w;
+    setupDragHandlers(el);
+    bank.appendChild(el);
+  });
+
+  dragData.forEach((item, i) => {
+    const row = document.createElement('div');
+    row.className = 'sentence-row';
+    item.sentence.forEach((part, j) => {
+      if (part !== null) {
+        const sp = document.createElement('span');
+        sp.textContent = part;
+        row.appendChild(sp);
+      } else {
+        const dz = document.createElement('div');
+        dz.className = 'drop-zone';
+        dz.dataset.idx = i;
+        dz.textContent = '_ _ _';
+
+        dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('over'); });
+        dz.addEventListener('dragleave', () => dz.classList.remove('over'));
+        dz.addEventListener('drop', e => {
+          e.preventDefault();
+          dz.classList.remove('over');
+          const word = e.dataTransfer.getData('text');
+          placeWord(dz, word, i);
+        });
+
+        // touch support
+        dz.addEventListener('touchend', () => {
+          if (dragged) {
+            placeWord(dz, dragged.dataset.word, i);
+            dragged = null;
+          }
+        });
+
+        row.appendChild(dz);
+      }
+    });
+    sentC.appendChild(row);
+  });
+
+  document.getElementById('fb1').className = 'feedback';
+  document.getElementById('next1').disabled = true;
+}
+
+function placeWord(dz, word, idx) {
+  // return previous word if any
+  if (dragState[idx]) {
+    returnWord(dragState[idx]);
+  }
+  // remove from bank
+  const bankEl = [...document.getElementById('wordBank').children]
+    .find(el => el.dataset.word === word);
+  if (bankEl) bankEl.remove();
+
+  dragState[idx] = word;
+  dz.className = 'drop-zone filled';
+  dz.innerHTML = `<span class="fw" onclick="returnFromZone(${idx})">${word} ✕</span>`;
+}
+
+function returnWord(word) {
+  const bank = document.getElementById('wordBank');
+  const el = document.createElement('div');
+  el.className = 'drag-word';
+  el.textContent = word;
+  el.draggable = true;
+  el.dataset.word = word;
+  setupDragHandlers(el);
+  bank.appendChild(el);
+}
+
+function returnFromZone(idx) {
+  if (!dragState[idx]) return;
+  returnWord(dragState[idx]);
+  delete dragState[idx];
+  const dz = document.querySelector(`.drop-zone[data-idx="${idx}"]`);
+  if (dz) { dz.className = 'drop-zone'; dz.textContent = '_ _ _'; }
+}
+
+function setupDragHandlers(el) {
+  el.addEventListener('dragstart', e => {
+    e.dataTransfer.setData('text', el.dataset.word);
+    el.classList.add('dragging');
+    dragged = el;
+  });
+  el.addEventListener('dragend', () => el.classList.remove('dragging'));
+  el.addEventListener('touchstart', () => { dragged = el; }, { passive: true });
+}
+
+function checkDrag() {
+  let correct = 0;
+  dragData.forEach((item, i) => {
+    if (dragState[i] === item.answer) correct++;
+  });
+  const pts = correct * 2.5;
+  score += pts;
+  const ok = correct === dragData.length;
+  showFeedback('fb1', ok,
+    ok ? `🎉 ممتاز! كل الإجابات صحيحة! (+${pts} نقطة)` :
+         `أجبتِ عن ${correct} من ${dragData.length} بشكل صحيح. (+${pts} نقطة) حاولي مجدداً!`
+  );
+  document.getElementById('next1').disabled = false;
+  updateStats();
+  if (ok) confetti();
+}
+
+/* ============================================================
+   GAME 2 – MATCH
+============================================================ */
+const matchPairs = [
+  { left: 'النيتروجين', right: 'غاز في الغلاف الجوي' },
+  { left: 'الأوزون',    right: 'يحمي الأرض من الأشعة' },
+  { left: 'التروبوسفير', right: 'أقرب طبقة للأرض' },
+  { left: 'الإكسوسفير', right: 'أبعد طبقة عن الأرض' },
+  { left: 'الأكسجين',   right: 'ضروري للتنفس' },
+];
+let mSelected = null; // { side, idx, el }
+let mMatched = 0;
+
+function initMatch() {
+  mSelected = null; mMatched = 0;
+  const lCol = document.getElementById('mLeft');
+  const rCol = document.getElementById('mRight');
+  lCol.innerHTML = ''; rCol.innerHTML = '';
+
+  const rightShuffled = [...matchPairs].sort(() => Math.random() - .5);
+
+  matchPairs.forEach((p, i) => {
+    const l = makeMatchItem('L', i, p.left);
+    lCol.appendChild(l);
+  });
+  rightShuffled.forEach((p, i) => {
+    const origIdx = matchPairs.indexOf(p);
+    const r = makeMatchItem('R', origIdx, p.right);
+    rCol.appendChild(r);
+  });
+
+  document.getElementById('fb2').className = 'feedback';
+  document.getElementById('next2').disabled = true;
+}
+
+function makeMatchItem(side, idx, text) {
+  const el = document.createElement('div');
+  el.className = 'match-item';
+  el.textContent = text;
+  el.dataset.side = side;
+  el.dataset.idx = idx;
+  el.addEventListener('click', () => onMatchClick(el));
+  return el;
+}
+
+function onMatchClick(el) {
+  if (el.classList.contains('matched')) return;
+
+  if (!mSelected) {
+    if (mSelected && mSelected.el === el) { el.classList.remove('sel'); mSelected = null; return; }
+    el.classList.add('sel');
+    mSelected = { side: el.dataset.side, idx: el.dataset.idx, el };
+  } else {
+    if (mSelected.el === el) { el.classList.remove('sel'); mSelected = null; return; }
+    if (mSelected.side === el.dataset.side) {
+      mSelected.el.classList.remove('sel');
+      el.classList.add('sel');
+      mSelected = { side: el.dataset.side, idx: el.dataset.idx, el };
+      return;
+    }
+    // check pair
+    if (mSelected.idx === el.dataset.idx) {
+      // match!
+      mSelected.el.classList.remove('sel');
+      mSelected.el.classList.add('matched');
+      el.classList.add('matched');
+      mMatched++;
+      score += 2;
+      updateStats();
+      if (mMatched === matchPairs.length) {
+        showFeedback('fb2', true, '🎉 أحسنتِ! ربطتِ جميع الأزواج!');
+        document.getElementById('next2').disabled = false;
+        confetti();
+      }
+    } else {
+      // wrong
+      mSelected.el.classList.remove('sel');
+      mSelected.el.classList.add('wrong');
+      el.classList.add('wrong');
+      setTimeout(() => { mSelected.el.classList.remove('wrong'); el.classList.remove('wrong'); }, 700);
+      score = Math.max(0, score - 0.5);
+      updateStats();
+    }
+    mSelected = null;
+  }
+}
+
+/* ============================================================
+   GAME 3 – SORT LAYERS
+============================================================ */
+const correctOrder = [
+  { name: 'التروبوسفير',   emoji: '🌿', color: 'linear-gradient(135deg,#1976D2,#0288D1)' },
+  { name: 'الستراتوسفير',  emoji: '✈️', color: 'linear-gradient(135deg,#1565C0,#1a237e)' },
+  { name: 'الميزوسفير',    emoji: '☄️', color: 'linear-gradient(135deg,#283593,#1a237e)' },
+  { name: 'الثيرموسفير',   emoji: '🌅', color: 'linear-gradient(135deg,#1a237e,#0d0d5a)' },
+  { name: 'الإكسوسفير',    emoji: '🚀', color: 'linear-gradient(135deg,#0d0d5a,#000020)' },
+];
+let layersOrder = [];
+let draggedLayer = null;
+let draggedLayerIdx = null;
+
+function initLayers() {
+  layersOrder = [...correctOrder].sort(() => Math.random() - .5);
+  renderLayers();
+  document.getElementById('fb3').className = 'feedback';
+  document.getElementById('next3').disabled = true;
+}
+
+function renderLayers() {
+  const list = document.getElementById('layersList');
+  list.innerHTML = '';
+  layersOrder.forEach((layer, i) => {
+    const el = document.createElement('div');
+    el.className = 'atm-layer';
+    el.style.background = layer.color;
+    el.draggable = true;
+    el.dataset.i = i;
+    el.innerHTML = `
+      <div class="layer-num">${i + 1}</div>
+      <span style="font-size:1.4em">${layer.emoji}</span>
+      <span>${layer.name}</span>
+      <span class="drag-hint">⠿</span>
+    `;
+
+    el.addEventListener('dragstart', () => {
+      draggedLayerIdx = i;
+      el.classList.add('dragging-l');
+    });
+    el.addEventListener('dragend', () => el.classList.remove('dragging-l'));
+    el.addEventListener('dragover', e => { e.preventDefault(); el.classList.add('drag-over-l'); });
+    el.addEventListener('dragleave', () => el.classList.remove('drag-over-l'));
+    el.addEventListener('drop', e => {
+      e.preventDefault();
+      el.classList.remove('drag-over-l');
+      if (draggedLayerIdx !== null && draggedLayerIdx !== i) {
+        const temp = layersOrder[draggedLayerIdx];
+        layersOrder[draggedLayerIdx] = layersOrder[i];
+        layersOrder[i] = temp;
+        renderLayers();
+      }
+      draggedLayerIdx = null;
+    });
+
+    // touch swap
+    let touchY = 0;
+    el.addEventListener('touchstart', e => {
+      draggedLayerIdx = i;
+      touchY = e.touches[0].clientY;
+    }, { passive: true });
+    el.addEventListener('touchmove', e => {
+      e.preventDefault();
+      const dy = e.touches[0].clientY - touchY;
+      el.style.transform = `translateY(${dy}px)`;
+    }, { passive: false });
+    el.addEventListener('touchend', e => {
+      el.style.transform = '';
+      const endY = e.changedTouches[0].clientY;
+      const items = [...document.getElementById('layersList').children];
+      let targetIdx = null;
+      items.forEach((item, idx) => {
+        const rect = item.getBoundingClientRect();
+        if (endY >= rect.top && endY <= rect.bottom) targetIdx = idx;
+      });
+      if (targetIdx !== null && targetIdx !== draggedLayerIdx) {
+        const temp = layersOrder[draggedLayerIdx];
+        layersOrder[draggedLayerIdx] = layersOrder[targetIdx];
+        layersOrder[targetIdx] = temp;
+        renderLayers();
+      }
+      draggedLayerIdx = null;
+    });
+
+    list.appendChild(el);
+  });
+}
+
+function checkLayers() {
+  let correct = 0;
+  layersOrder.forEach((l, i) => { if (l.name === correctOrder[i].name) correct++; });
+  const pts = correct * 2;
+  score += pts;
+  const ok = correct === correctOrder.length;
+  showFeedback('fb3', ok,
+    ok ? `🎉 رائع! رتَّبتِ الطبقات بشكل صحيح! (+${pts} نقطة)` :
+         `${correct} من ${correctOrder.length} في مكانها الصحيح. (+${pts} نقطة)`
+  );
+  document.getElementById('next3').disabled = false;
+  updateStats();
+  if (ok) confetti();
+}
+
+/* ============================================================
+   GAME 4 – TRUE / FALSE
+============================================================ */
+const tfData = [
+  { q: 'الغلافُ الجوي يحمي الأرض من الأشعة الضارة.', ans: true },
+  { q: 'التروبوسفير هو أبعد طبقة عن سطح الأرض.', ans: false },
+  { q: 'يحتوي الغلاف الجوي على الأكسجين والنيتروجين.', ans: true },
+  { q: 'حزام الأوزون يسبب ضرراً للأرض.', ans: false },
+  { q: 'الإكسوسفير هو أبعد طبقة عن سطح الأرض.', ans: true },
+];
+let tfAnswered = 0;
+
+function initTF() {
+  tfAnswered = 0;
+  const cont = document.getElementById('tfContainer');
+  cont.innerHTML = '';
+  document.getElementById('fb4').className = 'feedback';
+  document.getElementById('next4').disabled = true;
+
+  tfData.forEach((item, i) => {
+    const card = document.createElement('div');
+    card.className = 'tf-card';
+    card.innerHTML = `
+      <div class="tf-q">${i + 1}. ${item.q}</div>
+      <div class="tf-row">
+        <button class="tf-btn t-btn" onclick="answerTF(${i}, true, this)">✅ صحّ</button>
+        <button class="tf-btn f-btn" onclick="answerTF(${i}, false, this)">❌ خطأ</button>
+      </div>
+    `;
+    cont.appendChild(card);
+  });
+}
+
+function answerTF(i, userAns, btn) {
+  const card = btn.closest('.tf-card');
+  const btns = card.querySelectorAll('.tf-btn');
+  btns.forEach(b => b.disabled = true);
+
+  const correct = userAns === tfData[i].ans;
+  if (correct) {
+    btn.classList.add('correct');
+    score += 2;
+  } else {
+    btn.classList.add('wrong-ans');
+    // highlight correct
+    const correctBtn = userAns ? card.querySelector('.f-btn') : card.querySelector('.t-btn');
+    correctBtn.classList.add('correct');
+  }
+  tfAnswered++;
+  updateStats();
+
+  if (tfAnswered === tfData.length) {
+    showFeedback('fb4', true, '🎉 أكملتِ اللعبة الأخيرة!');
+    document.getElementById('next4').disabled = false;
+    confetti();
+  }
+}
+
+/* ============================================================
+   RESULT
+============================================================ */
+function showResult() {
+  const pct = score / MAX_SCORE;
+  let icon, msg, stars;
+  if (pct >= .85) {
+    icon = '🏆'; stars = '⭐⭐⭐';
+    msg = 'ممتاز جداً يا حفصة! أنتِ نجمةٌ في الغلاف الجوي! 🌟';
+  } else if (pct >= .6) {
+    icon = '🥈'; stars = '⭐⭐';
+    msg = 'جيد جداً! أداءٌ رائع، واصلي التعلم! 📚';
+  } else {
+    icon = '🌱'; stars = '⭐';
+    msg = 'بدايةٌ جيدة! راجعي النصَّ وحاولي مرة أخرى 💪';
+  }
+  document.getElementById('resultIcon').textContent = icon;
+  document.getElementById('resultScore').textContent = score + ' / ' + MAX_SCORE + ' نقطة';
+  document.getElementById('starsShow').textContent = stars;
+  document.getElementById('resultMsg').textContent = msg;
+  confetti();
+  updateStats();
+  // final prog
+  document.getElementById('progFill').style.width = '100%';
+  document.getElementById('progLabel').textContent = '4 / 4 ألعاب';
+}
+
+/* ============================================================
+   CONFETTI
+============================================================ */
+function confetti() {
+  const colors = ['#FFD600','#43e97b','#4facfe','#f472b6','#a855f7','#ff6b35','#fff'];
+  for (let i = 0; i < 55; i++) {
+    const p = document.createElement('div');
+    p.className = 'confp';
+    p.style.cssText = `
+      left:${Math.random()*100}vw;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      width:${Math.random()*10+5}px;
+      height:${Math.random()*10+5}px;
+      border-radius:${Math.random() > .5 ? '50%' : '2px'};
+      animation-duration:${(Math.random()*2+1.5).toFixed(1)}s;
+      animation-delay:${(Math.random()*.8).toFixed(2)}s;
+    `;
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 4000);
+  }
+}
+
+/* ============================================================
+   RESTART
+============================================================ */
+function restart() {
+  score = 0;
+  currentScreen = 0;
+  initDrag();
+  initMatch();
+  initLayers();
+  initTF();
+  document.getElementById('s5').classList.remove('active');
+  document.getElementById('s0').classList.add('active');
+  currentScreen = 0;
+  updateDots();
+  updateStats();
+}
+
+/* ============================================================
+   BOOT
+============================================================ */
+initDrag();
+initMatch();
+initLayers();
+initTF();
+updateDots();
+</script>
+</body>
+</html>
